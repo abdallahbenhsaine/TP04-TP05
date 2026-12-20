@@ -6,9 +6,13 @@ use Illuminate\Database\Eloquent\Model;
 
 class Client extends Model
 {
-    // Table associée au modèle Client
     protected $table = 'clients';
-
-    // Colonnes remplissables avec Client::create([...])
     protected $fillable = ['nom', 'ville', 'email'];
+
+    // Relation 1 → N : UN client passe PLUSIEURS commandes
+    // (lignes de commandes où commandes.client_id = id de ce client)
+    public function commandes()
+    {
+        return $this->hasMany(Commande::class, 'client_id');
+    }
 }

@@ -10,31 +10,35 @@ use App\Models\Commande;
 
 class PageController extends Controller
 {
-    // Page /fournisseurs
-    public function fournisseurs()
+        public function fournisseurs()
     {
-        // Fournisseur::all() exécute "SELECT * FROM fournisseurs"
-        // et renvoie une Collection d'objets Fournisseur.
-        // view('fournisseurs', [...]) affiche resources/views/fournisseurs.blade.php
-        // en lui passant la variable $fournisseurs
-        return view('fournisseurs', ['fournisseurs' => Fournisseur::all()]);
+        // withCount('articles') : ajoute à chaque fournisseur un attribut articles_count
+        // calculé en SQL (sous-requête COUNT), sans charger tous les articles
+        $fournisseurs = Fournisseur::withCount('articles')->get();
+
+        // compact('fournisseurs') = ['fournisseurs' => $fournisseurs]
+        return view('fournisseurs', compact('fournisseurs'));
     }
 
-    // Page /articles : récupère tous les articles depuis MySQL
     public function articles()
     {
-        return view('articles', ['articles' => Article::all()]);
+        // with('fournisseur') : "eager loading" -> charge tous les fournisseurs en 1 seule requête
+        // au lieu d'1 requête par article dans la boucle (problème N+1)
+        $articles = Article::with('fournisseur')->get();
+        return view('articles', compact('articles'));
     }
 
-    // Page /clients : récupère tous les clients depuis MySQL
     public function clients()
     {
-        return view('clients', ['clients' => Client::all()]);
+        // Ajoute commandes_count à chaque client
+        $clients = Client::withCount('commandes')->get();
+        return view('clients', compact('clients'));
     }
 
-    // Page /commandes : récupère toutes les commandes depuis MySQL
     public function commandes()
     {
-        return view('commandes', ['commandes' => Commande::all()]);
+        // Charge à l'avance le client associé de chaque commande
+        $commandes = Commande::with('clientAssocie')->get();
+        return view('commandes', compact('commandes'));
     }
 }

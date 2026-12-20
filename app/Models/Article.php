@@ -6,9 +6,16 @@ use Illuminate\Database\Eloquent\Model;
 
 class Article extends Model
 {
-    // Table associée au modèle Article
     protected $table = 'articles';
 
-    // Colonnes remplissables avec Article::create([...])
-    protected $fillable = ['designation', 'prix', 'stock'];
+    // On ajoute fournisseur_id à la liste pour pouvoir le remplir avec create()
+    protected $fillable = ['designation', 'prix', 'stock', 'fournisseur_id'];
+
+    // Relation inverse N → 1 : un article APPARTIENT à un fournisseur.
+    // belongsTo lit la colonne fournisseur_id de l'article et retrouve le fournisseur correspondant.
+    // Utilisation : $article->fournisseur  (un seul objet Fournisseur, ou null)
+    public function fournisseur()
+    {
+        return $this->belongsTo(Fournisseur::class, 'fournisseur_id');
+    }
 }
